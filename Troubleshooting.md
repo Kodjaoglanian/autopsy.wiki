@@ -114,6 +114,35 @@ echo "metric:1|c|#service:api,env:production" | nc -u -w1 127.0.0.1 8125
 
 See [[Sending Telemetry#statsd-udp]] for tag formats.
 
+### Dependencies tab shows no edges
+
+The Dependencies tab infers cross-service call relationships from parent/child spans. If no edges appear, it means the inference conditions are not met. Check:
+
+1. **Multi-service traces:** Dependencies are only inferred when a parent span and child span belong to **different services**. If all your spans come from a single service, no edges are generated.
+
+2. **Parent span present:** The child span must have a non-empty `parent_span_id` that matches a span in the same trace. If parent spans are missing from the payload (e.g., only leaf spans are exported), no edges can be inferred.
+
+3. **Service name set:** Both parent and child spans must have a valid `service.name` resource attribute. Spans with `service.name=unknown` or missing service names are filtered out.
+
+4. **Same trace:** The parent and child span must share the same `trace_id`.
+
+**To test dependencies**, send a multi-service trace where service A's span is the parent of service B's span:
+
+```sh
+curl -X POST http://localhost:4318/v1/traces \
+  -H "Content-Type: application/json" \
+  -d '{"resourceSpans":[
+    {"resource":{"attributes":[{"key":"service.name","value":{"stringValue":"api-gateway"}}]},
+     "scopeSpans":[{"spans":[{"traceId":"aabbccdd11223344","spanId":"aaaa111122223333","name":"GET /api","startTimeUnixNano":"1700000000000000000","endTimeUnixNano":"1700000000500000000"}]}]},
+    {"resource":{"attributes":[{"key":"service.name","value":{"stringValue":"user-service"}}]},
+     "scopeSpans":[{"spans":[{"traceId":"aabbccdd11223344","spanId":"bbbb444455556666","parentSpanId":"aaaa111122223333","name":"SELECT users","startTimeUnixNano":"1700000000100000000","endTimeUnixNano":"1700000000300000000"}]}]}
+  ]}'
+```
+
+This creates an edge: `api-gateway` → `user-service`.
+
+Press `m` on the Dependencies tab to toggle between the table view and the ASCII service map.
+
 ---
 
 ## TUI
@@ -192,6 +221,29 @@ See [[Health and Scoring#how-health-evolves-over-time]].
 
 ---
 
+## Desktop notifications
+
+### Notifications not appearing
+
+Autopsy sends desktop notifications when services transition to Critical health. If notifications don't appear:
+
+**Linux:**
+- Ensure `notify-send` is installed: `sudo apt install libnotify-bin`
+- Test manually: `notify-send test hello`
+- Check your desktop environment's notification settings
+
+**macOS:**
+- Ensure notifications are allowed for Terminal/iTerm2 in System Settings → Notifications
+- Test manually: `osascript -e 'display notification "test" with title "hello"'`
+
+**Windows:**
+- PowerShell toast notifications require Windows 8+ and may be disabled in Windows Settings
+- Focus Assist (Do Not Disturb) may suppress notifications
+
+Notifications only fire for **newly critical** services — if a service was already critical at the last snapshot refresh, no duplicate notification is sent.
+
+---
+
 ## Self-update
 
 ### Update downloads but doesn't install
@@ -247,3 +299,4 @@ This removes `target/` and all temporary files. See [[Development#disk-hygiene]]
 - [[Configuration]] — CLI flags and bind addresses
 - [[Security]] — why localhost by default
 - [[Sending Telemetry]] — payload formats
+- [[TUI Guide]] — service map view and structured log search

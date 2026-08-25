@@ -105,7 +105,7 @@ autopsy --version
 
 Expected output:
 ```
-autopsy 1.1.0
+autopsy 1.2.0
 ```
 
 ---
@@ -139,4 +139,5 @@ This checks GitHub Releases for a newer version, downloads the correct asset for
 
 - [[Quick Start]] — get telemetry flowing in 5 minutes
 - [[Configuration]] — CLI flags and bind addresses
+- [[Configuration]] — `autopsy tail` and `autopsy export` subcommands
 - [[TUI Guide]] — learn the keybindings and workspaces

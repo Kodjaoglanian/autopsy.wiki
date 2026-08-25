@@ -202,6 +202,8 @@ fn log_record(log: &LogRecord, resource: &ResourceMetadata) -> LogRecord
 
 Extracts: timestamp, severity number → `LogLevel`, body (string), attributes.
 
+The log body string is later parsed for JSON structured fields by `LogStore::add()` (see [[State Management]]). The conversion layer itself does not parse JSON — it preserves the raw body string.
+
 ### Metric conversion
 
 Handles all OTLP metric data point types:
@@ -233,3 +235,4 @@ All three are the standard ports used by OpenTelemetry SDKs and StatsD clients. 
 - [[Sending Telemetry]] — payload examples for testing
 - [[Architecture]] — how the collector fits into the system
 - [[State Management]] — where ingested data goes
+- [[State Management]] — structured field parsing and histograms

@@ -36,6 +36,8 @@ The entry point parses command-line arguments using `clap` derive:
 
 - **No arguments** → launches the collector + TUI (default mode)
 - `autopsy update` → triggers the self-updater and exits
+- `autopsy tail` → live-streams incoming telemetry to stdout without launching the TUI (supports `--service`, `--signal`, `--level` filters)
+- `autopsy export` → serializes the full in-memory state to a JSON file (supports `--output`, `--pretty`)
 - `--grpc-addr`, `--http-addr`, `--statsd-addr` → override bind addresses (global flags)
 
 The router is intentionally minimal — all complexity lives in the collector and TUI subsystems.
@@ -145,6 +147,8 @@ The `analytics.rs` module computes derived views from snapshots:
 - `dependencies()` — cross-service edges inferred from parent/child span relationships
 - `metric_stats()` — Welford's online algorithm for numerically stable min/mean/max/stddev
 - `global_summary()` — fleet-wide totals and weighted p95
+- `Histogram` — fixed-bucket latency histograms and equal-width value distributions for metrics, services, traces, and dependencies detail views
+- `parse_json_fields()` — flattens JSON log bodies into dot-notated key=value pairs for structured field search
 
 See [[Health and Scoring]] for the classification algorithm.
 
@@ -231,6 +235,17 @@ The TUI has four input modes:
 | ServicePicker | `s` | Filterable service list overlay |
 | CommandPalette | `:` | Fuzzy command search overlay |
 
+### Desktop notifications
+
+**File:** `src/notify.rs`
+
+When a service transitions to Critical health state, Autopsy sends a cross-platform desktop notification:
+- **Linux:** `notify-send` (libnotify)
+- **macOS:** `osascript` (display notification)
+- **Windows:** PowerShell toast via `System.Windows.Forms`
+
+Notifications are triggered during snapshot refresh and track which services were already critical to avoid duplicate alerts.
+
 ---
 
 ## 5. Self-update
@@ -248,6 +263,20 @@ Asset names follow the `autopsy-<target-triple>.<archive>` convention so the `se
 
 ---
 
+## 6. Live tail mode
+
+**File:** `src/tail.rs`
+
+The `autopsy tail` subcommand runs the collector without the TUI and streams incoming telemetry to stdout in real-time. It supports filtering by service name (`--service`), signal type (`--signal all|logs|traces|metrics`), and minimum log level (`--level`). A cursor tracks the latest seen timestamp per signal type to avoid re-printing old data. Ctrl+C stops the stream.
+
+## 7. Session export
+
+**File:** `src/export.rs`
+
+The `autopsy export` subcommand runs the collector briefly, snapshots the full in-memory state, and writes it to a JSON file. The export includes services, traces, logs, metrics, dependencies, and a global summary. Use `--output <path>` to specify a filename and `--pretty` for human-readable formatting.
+
+---
+
 ## Design principles
 
 1. **Zero config** — sensible defaults, everything works out of the box
@@ -256,6 +285,9 @@ Asset names follow the `autopsy-<target-triple>.<archive>` convention so the `se
 4. **Zero unsafe code** — `#![forbid(unsafe_code)]` at the crate root
 5. **Bounded memory** — ring buffers cap retention; the catalog keeps only counters
 6. **Decoupled rendering** — the TUI renders from immutable snapshots, never holding locks during draw
+7. **Structured log fields** — JSON log bodies are parsed into searchable key=value pairs
+8. **Real histograms** — latency and value distributions visualized as ASCII bar charts
+9. **Desktop notifications** — critical service transitions trigger OS-native alerts
 
 ---
 

@@ -61,6 +61,8 @@ Each row shows:
 
 Press `Enter` on a selected service to see full resource metadata, version, first/last seen, and all attributes.
 
+The service detail includes a **root span latency histogram** showing the distribution of end-to-end request latencies.
+
 ### 3. Traces
 
 Distributed trace explorer.
@@ -79,6 +81,8 @@ The list shows:
 
 Press `Enter` to open the **waterfall detail** — a visual ASCII timeline showing each span's position, duration, parent/child relationships, service, and status. Use `J`/`K` to scroll.
 
+The trace detail also includes a **latency histogram** showing the distribution of span durations across the trace.
+
 ### 4. Logs
 
 Log explorer with two modes:
@@ -94,6 +98,8 @@ Log explorer with two modes:
 - Ideal for chronological investigation
 
 Press `Enter` to see full log body, all attributes, and resource metadata.
+
+When a log body is a JSON object, Autopsy automatically parses it into flattened key=value pairs (using dot notation for nested objects, e.g. `user.id`). These structured fields are displayed in the log detail pane and are searchable using `key=value` syntax in the search box (e.g. `user.id=42`).
 
 ### 5. Metrics
 
@@ -115,6 +121,8 @@ Each series shows:
 
 Press `Enter` to see the full sparkline, all data points, and statistics.
 
+The metric detail includes a **value distribution histogram** showing how values are spread across observed ranges.
+
 ### 6. Dependencies
 
 Inferred service-to-service dependency graph.
@@ -132,6 +140,8 @@ Edges are derived from parent/child span relationships across different services
 | p95 latency | 95th percentile child-span latency (ms) |
 
 Press `Enter` to see the full edge detail.
+
+Press `m` to toggle between the **table view** (default) and the **ASCII service map** — a layered graph showing service topology with health-colored nodes and error-colored edges. The map uses topological layering to position services left-to-right based on call hierarchy.
 
 ---
 
@@ -151,6 +161,7 @@ Press `Enter` to see the full edge detail.
 | `Shift+Tab` | Previous workspace |
 | `q` | Quit |
 | `Ctrl+C` | Force quit |
+| `m` | Toggle service map / table view (Dependencies tab) |
 
 ### List navigation
 
@@ -187,6 +198,7 @@ Press `Enter` to see the full edge detail.
 |-----|--------|
 | `v` | Cycle minimum severity (Trace → Debug → Info → Warn → Error → Fatal) |
 | `m` | Toggle grouped / raw log mode |
+| `key=value` | Search structured log fields (in search box) |
 
 ### Overlays
 
@@ -222,6 +234,7 @@ A fuzzy-searchable list of commands:
 | `dependencies` | Open dependency map |
 | `errors` | Toggle errors-only facet |
 | `group logs` | Toggle grouped/raw logs |
+| `map` | Toggle service map / table view (Dependencies tab) |
 | `clear filters` | Clear all global facets |
 | `help` | Open keyboard reference |
 
@@ -277,6 +290,10 @@ The status bar shows `layout adapted to terminal size` when the terminal is resi
 4. **In Logs, use grouped mode** (`m` to toggle) to see error patterns, then switch to raw mode for chronology
 5. **The Dependencies tab** is most useful when you have multi-service traces — it shows which service is calling which and where errors concentrate
 6. **Press `?`** any time you forget a keybinding
+7. **Use `m` on the Dependencies tab** to switch to the ASCII service map for a visual topology view of your microservices
+8. **Search structured log fields** with `key=value` syntax — e.g. `user.id=42` finds all logs where the `user.id` field contains `42`
+9. **Use `autopsy tail`** in a separate terminal to live-stream incoming telemetry without the TUI — great for piped debugging
+10. **Use `autopsy export`** to save the current in-memory session to a JSON file for sharing or archiving
 
 ---
 
@@ -285,3 +302,4 @@ The status bar shows `layout adapted to terminal size` when the terminal is resi
 - [[Quick Start]] — get started in 5 minutes
 - [[Health and Scoring]] — how health status is determined
 - [[Configuration]] — CLI flags and bind addresses
+- [[Configuration]] — `autopsy tail` and `autopsy export` subcommands

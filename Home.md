@@ -22,7 +22,12 @@ Autopsy ingests **OpenTelemetry** (Traces, Metrics, Logs) via gRPC and HTTP, plu
 - **Ingests real telemetry** — OTLP gRPC (4317), OTLP HTTP protobuf + JSON (4318), StatsD UDP (8125)
 - **Discovers services automatically** — from `service.name`, `service.namespace`, environment, version, instance, and host resource attributes
 - **Calculates fleet health** — RED indicators (Rate, Errors, Duration), health score 0-100, throughput, p50/p95/p99 latency
-- **Infers dependencies** — cross-service call graph from parent/child span relationships
+- **Infers dependencies** — cross-service call graph from parent/child span relationships, with ASCII service map view
+- **Real histograms** — ASCII bar charts showing latency and value distributions in detail views
+- **Structured log fields** — JSON log bodies parsed into searchable key=value pairs
+- **Live tail mode** — `autopsy tail` streams telemetry to stdout without the TUI
+- **Session export** — `autopsy export` saves the full in-memory state to JSON
+- **Desktop notifications** — alerts when services transition to Critical health
 - **Groups logs by fingerprint** — similar error stacks collapse into occurrence-counted groups
 - **Filters globally** — by service, environment, time range, errors-only, and case-insensitive search
 - **Self-updates** — `autopsy update` pulls the latest binary from GitHub Releases
@@ -62,6 +67,12 @@ autopsy
 # gRPC:  http://localhost:4317
 # HTTP:  http://localhost:4318
 # StatsD: localhost:8125
+
+# Live-stream telemetry without the TUI
+autopsy tail --service checkout-service
+
+# Export the current session to JSON
+autopsy export --pretty
 ```
 
 See [[Quick Start]] for a guided walkthrough.

@@ -151,6 +151,54 @@ Edges are sorted by error count (descending), then call count (descending).
 
 ---
 
+## Latency histograms
+
+Autopsy v1.2.0 introduces real histograms that visualize latency and value distributions as ASCII bar charts:
+
+| Location | Histogram |
+|----------|-----------|
+| Services detail | Root span latency distribution (12 log-scale buckets: <1ms to >5s) |
+| Traces detail | Span duration distribution within the trace |
+| Dependencies detail | Call latency distribution per edge |
+| Metrics detail | Value distribution (12 equal-width buckets spanning observed min-max) |
+
+### Latency bucket boundaries
+
+| Bucket | Range |
+|--------|-------|
+| 0 | < 1ms |
+| 1 | 1-5ms |
+| 2 | 5-10ms |
+| 3 | 10-25ms |
+| 4 | 25-50ms |
+| 5 | 50-100ms |
+| 6 | 100-250ms |
+| 7 | 250-500ms |
+| 8 | 500ms-1s |
+| 9 | 1-2s |
+| 10 | 2-5s |
+| 11 | > 5s |
+
+Non-finite values (NaN, Infinity) and negative values are excluded from histograms. The tallest bucket is highlighted in warning color.
+
+---
+
+## Desktop notifications
+
+When a service transitions to **Critical** health state, Autopsy sends an OS-native desktop notification:
+
+| Platform | Mechanism |
+|----------|-----------|
+| Linux | `notify-send` (libnotify) |
+| macOS | `osascript` (display notification with Basso sound) |
+| Windows | PowerShell toast via `System.Windows.Forms` |
+
+Notifications are triggered during the TUI's snapshot refresh (4Hz). The app tracks which services were already critical to avoid duplicate alerts — only **newly critical** services trigger a notification.
+
+The notification includes the service name and a summary with error rate, p95 latency, and health score.
+
+---
+
 ## How health evolves over time
 
 Health is computed from **retained** telemetry, not lifetime totals. As the ring buffer evicts old data:
@@ -168,5 +216,6 @@ The service catalog retains **lifetime** counters (total spans, total errors, fi
 ## See also
 
 - [[State Management]] — ring buffers and retention
+- [[State Management]] — Histogram struct internals
 - [[TUI Guide]] — how to view health in the Services tab
 - [[Architecture]] — where analytics are computed

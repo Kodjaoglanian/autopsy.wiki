@@ -116,6 +116,7 @@ struct LogRecord {
     body: String,
     fingerprint: String,       // computed on insert
     attributes: Vec<(String, String)>,
+    structured_fields: Vec<(String, String)>, // parsed from JSON body
 }
 ```
 
@@ -127,6 +128,26 @@ Similar log messages are grouped by a fingerprint that normalizes variable parts
 - **Hex strings** (`0x...`) → `0x#` (e.g., `address 0x7fff1234` → `address 0x#`)
 
 This means `error code 404 at line 12` and `error code 500 at line 99` share the same fingerprint and are grouped together.
+
+### Structured field parsing
+
+When a log body is a JSON object, Autopsy automatically parses it into flattened key=value pairs stored in `structured_fields`:
+
+- Nested objects are flattened with dot notation (e.g., `{"user":{"id":42}}` → `user.id=42`)
+- Arrays are rendered as `[N values]`
+- Booleans, numbers, and nulls are converted to strings
+- Non-JSON bodies result in an empty `structured_fields` vector
+
+The `parse_json_fields()` function in `src/state/logs.rs` performs this parsing on every log insertion.
+
+### Structured field search
+
+Both `LogRecord::matches()` and `LogGroup::matches()` support `key=value` query syntax:
+
+- `user.id=42` — matches logs where the `user.id` structured field contains `42`
+- `endpoint=/api/checkout` — matches logs where the `endpoint` field contains `/api/checkout`
+
+The search is case-insensitive and checks both `structured_fields` and `attributes`.
 
 ### LogGroup
 
@@ -140,6 +161,7 @@ struct LogGroup {
     first_time_unix_nano: u64,
     last_time_unix_nano: u64,
     attributes: Vec<(String, String)>,
+    structured_fields: Vec<(String, String)>, // from most recent record
 }
 ```
 
@@ -235,6 +257,41 @@ This handles cases where different signals from the same service carry different
 
 ---
 
+## Histograms
+
+**File:** `src/state/analytics.rs`
+
+The `Histogram` struct provides fixed-bucket distribution visualization:
+
+### Latency histograms
+
+Used in Services (root span latency), Traces (span duration), and Dependencies (call latency) detail views. Buckets are log-scale:
+
+| Bucket | Range |
+|--------|-------|
+| 0 | < 1ms |
+| 1 | 1-5ms |
+| 2 | 5-10ms |
+| 3 | 10-25ms |
+| 4 | 25-50ms |
+| 5 | 50-100ms |
+| 6 | 100-250ms |
+| 7 | 250-500ms |
+| 8 | 500ms-1s |
+| 9 | 1-2s |
+| 10 | 2-5s |
+| 11 | > 5s |
+
+### Value histograms
+
+Used in Metrics detail view. Distributes values into 12 equal-width buckets spanning the observed min-max range.
+
+### Rendering
+
+Histograms are rendered as ASCII bar charts using Unicode block characters (`█`), with bucket counts and labels. The tallest bucket is highlighted in warning color.
+
+---
+
 ## SharedState
 
 **File:** `src/state/mod.rs`
@@ -296,3 +353,4 @@ This is not currently exposed in the TUI, but is available programmatically.
 - [[Architecture]] — how state fits into the overall design
 - [[Health and Scoring]] — how retained data drives health classification
 - [[Collector Reference]] — how signals enter the state
+- [[TUI Guide]] — where histograms and structured fields are displayed

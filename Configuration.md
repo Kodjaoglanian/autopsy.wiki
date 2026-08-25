@@ -13,6 +13,9 @@ autopsy [OPTIONS] [COMMAND]
 
 Commands:
   update  Check for and install the latest release from GitHub
+  tail    Live-stream incoming telemetry to stdout (no TUI)
+  export  Export the current in-memory session to a JSON file
+  help    Print this message or the help of the given subcommand(s)
 
 Options:
       --grpc-addr <GRPC_ADDR>     Override the gRPC OTLP bind address
@@ -101,6 +104,75 @@ The update command does **not** launch the collector or TUI.
 
 ---
 
+## Live tail mode
+
+```sh
+autopsy tail [OPTIONS]
+```
+
+Streams incoming telemetry to stdout in real-time without launching the TUI. Useful for piping to other tools or monitoring in a separate terminal.
+
+### Options
+
+| Flag | Default | Description |
+|------|---------|-------------|
+| `--service <NAME>` | All services | Filter to a specific service name (substring match) |
+| `--signal <TYPE>` | `all` | Signal type: `all`, `logs`, `traces`, `metrics` |
+| `--level <LEVEL>` | `trace` | Minimum log level: `trace`, `debug`, `info`, `warn`, `error`, `fatal` |
+
+### Example
+
+```sh
+# Stream all telemetry from the checkout service
+autopsy tail --service checkout-service
+
+# Stream only error logs
+autopsy tail --signal logs --level error
+
+# Pipe to grep for further filtering
+autopsy tail --signal traces | grep "POST /checkout"
+```
+
+Press `Ctrl+C` to stop the stream.
+
+## Session export
+
+```sh
+autopsy export [OPTIONS]
+```
+
+Runs the collector briefly, snapshots the full in-memory state, and writes it to a JSON file. The export includes:
+- Global summary (service counts, health, totals)
+- All service summaries with health scores
+- All retained traces with spans
+- All retained logs (newest-first)
+- All metric series with data points
+- All dependency edges with call/error metrics
+
+### Options
+
+| Flag | Default | Description |
+|------|---------|-------------|
+| `--output <PATH>` | `autopsy-session-<timestamp>.json` | Output file path |
+| `--pretty` | Off | Pretty-print the JSON with indentation |
+
+### Example
+
+```sh
+# Export to a timestamped file
+autopsy export
+
+# Export to a specific file with pretty printing
+autopsy export --output session.json --pretty
+
+# Export and pipe to jq for analysis
+autopsy export --pretty | jq '.global'
+```
+
+The export command starts the collector, waits for data to accumulate, and exports on `Ctrl+C` or after a brief collection window.
+
+---
+
 ## Environment variables
 
 Autopsy does not read environment variables for its own configuration. However, OpenTelemetry SDKs in your applications use standard `OTEL_*` environment variables to configure exporters:
@@ -146,3 +218,4 @@ To change these limits, modify the constants in `src/state/mod.rs` and rebuild f
 - [[Quick Start]] — get running in 5 minutes
 - [[Security]] — why localhost by default
 - [[Sending Telemetry]] — payload formats and endpoints
+- [[TUI Guide]] — `m` keybinding for service map view

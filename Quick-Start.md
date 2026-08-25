@@ -100,7 +100,7 @@ Switch back to the Autopsy terminal. You should now see data appearing.
 | `3` | Traces | Trace list with waterfall and span details |
 | `4` | Logs | Grouped logs by fingerprint or raw events |
 | `5` | Metrics | Metric series with sparklines and statistics |
-| `6` | Dependencies | Inferred service-to-service call graph |
+| `6` | Dependencies | Inferred service-to-service call graph (press `m` for ASCII service map view) |
 
 ### Try the global filters
 
@@ -112,6 +112,17 @@ Switch back to the Autopsy terminal. You should now see data appearing.
 | `e` | Toggle errors-only |
 | `/` | Search across the current workspace |
 | `c` | Clear all filters |
+
+### Try the new features
+
+| Feature | How to try |
+|---------|------------|
+| ASCII service map | Go to Dependencies (`6`), press `m` to toggle map/table view |
+| Structured log search | In Logs (`4`), search with `key=value` syntax (e.g. `user.id=42`) |
+| Latency histograms | Open any service/trace/dependency detail with `Enter` |
+| Live tail mode | Run `autopsy tail` in another terminal |
+| Session export | Run `autopsy export` to save state to JSON |
+| Desktop notifications | Trigger a Critical service transition (notifications fire automatically) |
 
 ### Drill into details
 
@@ -177,8 +188,42 @@ Checks GitHub Releases and replaces the binary in place.
 
 ---
 
+## 6. Live tail mode
+
+In a separate terminal, stream incoming telemetry without the TUI:
+
+```sh
+# Stream all telemetry
+autopsy tail
+
+# Filter by service and signal type
+autopsy tail --service checkout-service --signal traces
+
+# Stream only error logs
+autopsy tail --signal logs --level error
+```
+
+Press `Ctrl+C` to stop. See [[Configuration]] for all options.
+
+## 7. Export a session
+
+Save the current in-memory state to a JSON file:
+
+```sh
+# Export to a timestamped file
+autopsy export
+
+# Export with pretty printing to a specific file
+autopsy export --output my-session.json --pretty
+```
+
+The export includes services, traces, logs, metrics, dependencies, and a global summary. Useful for sharing snapshots or archiving.
+
+---
+
 ## Next steps
 
 - [[TUI Guide]] — master all keybindings and overlays
 - [[Sending Telemetry]] — payload formats and resource attributes
 - [[Health and Scoring]] — understand how service health is classified
+- [[Configuration]] — `autopsy tail` and `autopsy export` subcommands

@@ -185,6 +185,46 @@ curl -X POST http://localhost:4318/v1/logs \
   }'
 ```
 
+### Send a structured JSON log
+
+Autopsy v1.2.0 automatically parses JSON log bodies into searchable structured fields. Send a log with a JSON body:
+
+```sh
+curl -X POST http://localhost:4318/v1/logs \
+  -H "Content-Type: application/json" \
+  -d '{
+    "resourceLogs": [{
+      "resource": {
+        "attributes": [{"key": "service.name", "value": {"stringValue": "api-gateway"}}]
+      },
+      "scopeLogs": [{
+        "logRecords": [{
+          "timeUnixNano": "1700000000000000000",
+          "severityNumber": 17,
+          "severityText": "ERROR",
+          "body": {"stringValue": "{\"user\":{\"id\":42,\"name\":\"alice\"},\"endpoint\":\"/api/checkout\",\"status\":500}"},
+          "attributes": []
+        }]
+      }]
+    }]
+  }'
+```
+
+Autopsy will parse the JSON body into these structured fields:
+
+| Field | Value |
+|-------|-------|
+| `user.id` | `42` |
+| `user.name` | `alice` |
+| `endpoint` | `/api/checkout` |
+| `status` | `500` |
+
+You can then search for these in the Logs tab using `key=value` syntax:
+- `user.id=42` — finds logs where `user.id` contains `42`
+- `endpoint=checkout` — finds logs where `endpoint` contains `checkout`
+
+Nested objects are flattened with dot notation. Arrays are rendered as `[N values]`. Non-JSON log bodies are not parsed (structured fields will be empty).
+
 ### Severity numbers
 
 | Number range | Level | Autopsy label |
@@ -330,3 +370,4 @@ Most SDKs handle this automatically. For manual testing, JSON is easier (see abo
 - [[Integrations]] — SDK configuration per language
 - [[Collector Reference]] — internal parsing details
 - [[Quick Start]] — end-to-end walkthrough
+- [[TUI Guide]] — structured field search and histogram display

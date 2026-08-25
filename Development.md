@@ -101,6 +101,10 @@ The test suite covers:
 | `update` | Asset matching per target, unsupported targets |
 | `tui` | Empty fleet rendering, global shortcuts, facet cycling |
 | `tui::tabs::metrics` | Sparkline normalization |
+| `state::analytics` (histograms) | Latency bucket assignment, value distribution, non-finite filtering |
+| `state::logs` (structured fields) | JSON parsing, flattening, key=value search |
+| `tail` | Level parsing, truncation |
+| `notify` | Critical transition detection |
 
 ---
 
@@ -189,6 +193,9 @@ autopsy/
 │   ├── main.rs              # Entry point, CLI dispatch, collector + TUI launch
 │   ├── cli.rs               # clap CLI definition
 │   ├── update.rs            # Self-update via self_update crate
+│   ├── tail.rs              # Live tail mode (stdout streaming)
+│   ├── export.rs            # Session export to JSON
+│   ├── notify.rs            # Desktop notifications for critical services
 │   ├── collector/
 │   │   ├── mod.rs           # Collector orchestration
 │   │   ├── otlp_grpc.rs     # gRPC OTLP server (tonic)
@@ -202,7 +209,7 @@ autopsy/
 │   │   ├── logs.rs          # LogRecord, LogGroup, LogStore, fingerprinting
 │   │   ├── metrics.rs       # MetricPoint, MetricSeries, MetricStore
 │   │   ├── catalog.rs       # ServiceCatalog, ResourceMetadata
-│   │   └── analytics.rs     # Health, scoring, dependencies, stats
+│   │   └── analytics.rs     # Health, scoring, dependencies, stats, histograms
 │   └── tui/
 │       ├── mod.rs           # Event loop, key handling, layout
 │       ├── app.rs           # App state, FleetSnapshot, tabs, filters
@@ -241,6 +248,7 @@ autopsy/
 7. **Write tests** for new functionality — in-module `#[cfg(test)] mod tests`
 8. **Conventional commits** — `feat:`, `fix:`, `docs:`, `refactor:`, `test:`, `chore:`
 9. **No AI attribution in commits** — plain commit messages only
+10. **Test new features** — add tests in the same module's `#[cfg(test)] mod tests` block
 
 ---
 
